@@ -185,6 +185,16 @@ def test_model_name(monkeypatch):
     assert main.model().model_name == "openrouter/free"
 
 
+def test_model_base_url(monkeypatch):
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.setenv("MODEL_BASE_URL", "http://localhost:11434/v1")
+    monkeypatch.setenv("MODEL_NAME", "qwen3.5:4b")
+    llm = main.model()
+    assert llm.openai_api_base == "http://localhost:11434/v1"
+    assert llm.model_name == "qwen3.5:4b"
+    assert llm.reasoning_effort is None
+
+
 def fake_run(claim_id, thread_id):
     client = TestClient(app)
     client.post(f"/api/claims/{claim_id}/start", json={"thread_id": thread_id})
