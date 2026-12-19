@@ -32,11 +32,15 @@ def model() -> ChatOpenAI:
     """Return the model named in MODEL_NAME, or GPT-6 Luna by default.
 
     It runs on OpenRouter, or on the OpenAI-compatible server at MODEL_BASE_URL
-    if set, such as Ollama's http://localhost:11434/v1.
+    if set, such as Ollama's http://localhost:11434/v1 or a vLLM server, with
+    the key in MODEL_API_KEY if the server needs one.
     """
     name = os.getenv("MODEL_NAME")
     base_url = os.getenv("MODEL_BASE_URL")
-    key = "local" if base_url else os.environ["OPENROUTER_API_KEY"]
+    if base_url:
+        key = os.getenv("MODEL_API_KEY", "local")
+    else:
+        key = os.environ["OPENROUTER_API_KEY"]
     return ChatOpenAI(
         model=name or DEFAULT_MODEL,
         base_url=base_url or OPENROUTER_BASE_URL,

@@ -189,10 +189,19 @@ def test_model_base_url(monkeypatch):
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     monkeypatch.setenv("MODEL_BASE_URL", "http://localhost:11434/v1")
     monkeypatch.setenv("MODEL_NAME", "qwen3.5:4b")
+    monkeypatch.delenv("MODEL_API_KEY", raising=False)
     llm = main.model()
     assert llm.openai_api_base == "http://localhost:11434/v1"
     assert llm.model_name == "qwen3.5:4b"
     assert llm.reasoning_effort is None
+    assert api_key(llm) == "local"
+    monkeypatch.setenv("MODEL_API_KEY", "pod-key")
+    assert api_key(main.model()) == "pod-key"
+
+
+def api_key(llm):
+    assert llm.openai_api_key is not None
+    return llm.openai_api_key.get_secret_value()
 
 
 def fake_run(claim_id, thread_id):
